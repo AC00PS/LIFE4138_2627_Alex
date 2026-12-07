@@ -18,14 +18,13 @@ Checking_data <- function(data, test_file){
 #stops if file has no data or data is not compatible
 if (nrow(data) == 0){
     stop(paste("File error:", test_file))
-    }
+}
 
 #stops if any column the script needs is missing or spelt wrong etc.
 Correct_columns <- c("gene_id", "baseMean", "log2FoldChange", "pvalue", "padj")
 for (col in Correct_columns){ 
    if (sum(names(data) == col) == 0){ #TRUE counts as 1, False is 0. If any of the cols are 0(false), reject the data.
-    stop(paste("Column", col, "is missing from", test_file))
-   }
+    stop(paste("Column", col, "is missing from", test_file))}
 }
 return(data) #Gives data back for next function 
 }
@@ -124,7 +123,7 @@ Dataset_UP_DOWN <- data.frame(Datasets, UP_GENES, DOWN_GENES, Total_Significant,
 Dataset_UP_DOWN
 
 write.csv(Dataset_UP_DOWN, "up_down_counts.csv", row.names = FALSE)
-
+#Brackets a huge issue on this block, especially for the percentage 
 
 #Histogram showing how p values are spread across all genes in A relative to D
 #Distribution of unadjusted p-values for A vs D (binwidth 0.05; 54 genes with missing p-values excluded). The large peak below 0.05 indicates substantial differential expression; the roughly flat distribution across higher values is consistent with normal statistics for unchanged genes.
