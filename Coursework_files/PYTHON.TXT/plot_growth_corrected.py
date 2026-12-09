@@ -15,6 +15,9 @@ calculate_summary - finds the mean length, standard deviation, number of measure
 plot_growth - shows each individuals growth over time as a faint line, then the mean length of each group (control, pesticide) being a thicker line with standard error bars
 
 main() - prints number of measurements, how many measurements each group has and the summary_stats table
+
+#this script also contains noted defining code for my own benefit to use elsewhere
+
 Suggested Improvements:
 1. Add a statisitcal test that compares the groups and explains whether differences are statistically significant 
 2. Save the summary table so the script doesn't need to be run to view it every time
@@ -185,4 +188,4 @@ def main():
 
 #This last function has been defined but not called so no data is produced so following line has been added to run the code
 if __name__ == "__main__":
-    main()
+    main() 
