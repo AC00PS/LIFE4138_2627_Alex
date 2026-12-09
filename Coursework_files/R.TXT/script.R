@@ -29,7 +29,7 @@ for (col in Correct_columns){
 return(data) #Gives data back for next function 
 }
 args <- commandArgs(trailingOnly = TRUE)#reads provided files 
-FILE_1 <- args[1]
+FILE_1 <- args[1] #initially used the path to my own directory before realising the script needed to take on the markers script
 FILE_2 <- args[2]
 
 #Read files
@@ -116,7 +116,7 @@ Datasets <- c("A_vs_D", "G_vs_D")
 UP_GENES <- c(nrow(AD_UPG), nrow(GD_UPG))
 DOWN_GENES <- c(nrow(AD_DOWNG), nrow(GD_DOWNG))
 Total_Significant <- c(Total_SigAD, Total_SigGD)
-Overall_Percentage <- c(((Total_SigAD/nrow(Data_A_vs_D))*100), ((Total_SigGD/nrow(Data_G_vs_D))*100))
+Overall_Percentage <- c(((Total_SigAD/nrow(Data_A_vs_D))*100), ((Total_SigGD/nrow(Data_G_vs_D))*100)) 
 
 Dataset_UP_DOWN <- data.frame(Datasets, UP_GENES, DOWN_GENES, Total_Significant, Overall_Percentage)
 
@@ -126,7 +126,7 @@ write.csv(Dataset_UP_DOWN, "up_down_counts.csv", row.names = FALSE)
 #Brackets a huge issue on this block, especially for the percentage 
 
 #Histogram showing how p values are spread across all genes in A relative to D
-#Distribution of unadjusted p-values for A vs D (binwidth 0.05; 54 genes with missing p-values excluded). The large peak below 0.05 indicates substantial differential expression; the roughly flat distribution across higher values is consistent with normal statistics for unchanged genes.
+#Distribution of unadjusted p-values for A vs D. The large peak below 0.05 indicates substantial differential expression; the roughly flat distribution across higher values is consistent with normal statistics for unchanged genes.
 ggplot(aes(x = pvalue), data = Data_A_vs_D) + geom_histogram(binwidth = 0.05, boundary = 0, fill = "steelblue", colour = "white") +
 labs(title = "Distribution of p-values: A vs D", x = "p-value", y = "Number of Genes") + scale_y_continuous(breaks = seq(0, 5000, 250)) + geom_vline(xintercept = 0.05, colour = "red") + #Red line that marks raw p = 0.05, genes to the left are nominally significant (must have a padj < 0.05 and log2 >= 1 to be significant) 
 theme(panel.background = element_blank(), 
@@ -209,7 +209,7 @@ ggsave("MA_plot_G_vs_D.png", width = 8, height = 11)
 
 #Volcano plot: A vs D
 #Each dot is one gene that shows the size of its change (x) against the strength of significant evidence 
-Data_A_vs_D$fc_plot <- ifelse(Data_A_vs_D$log2FoldChange > 15, 15,
+Data_A_vs_D$fc_plot <- ifelse(Data_A_vs_D$log2FoldChange > 15, 15, #tried 10 first but seemed too small
                        ifelse(Data_A_vs_D$log2FoldChange < -15, -15,
                        Data_A_vs_D$log2FoldChange))
 #Filtered the data as initial data was stretched too far due to some extreme data. Values beyond the limit are set to the limit for x and y. 
@@ -281,12 +281,12 @@ Heat_table <- merge(Gene_table, Merged_lfc, by = "gene_id") #merging  the genes 
 Heat_map <- as.matrix(Heat_table[, c("A_vs_D", "G_vs_D")]) #keeps number columns to make matrix
 rownames(Heat_map) <- Heat_table$gene_id
 
-#Same as volcano plot, limiting the fold change to -10 and 10
+#Same as volcano plot, limiting the fold change to -15 and 15
 
 # Replace any fold change above 10 with 10, and below -10 with -10. Stops extreme values washing out other colors
 Heat_map[Heat_map > 10]  <- 10
 Heat_map[Heat_map < -10] <- -10 
-png("Heatmap_ADGD_genes.png", width = 8, height = 11, units = "in", res = 300) #include the res or error will occur
+png("Heatmap_ADGD_genes.png", width = 8, height = 11, units = "in", res = 300) #include the res and the units or error will occur and output will be small
 heatmap(Heat_map,
          scale = "none", #color each square by its actual fold change, otherwise genes would be compared only with themselves
         Colv = NA, #removes the tree joining the columns
@@ -316,3 +316,4 @@ ADGD_combined <-table(A_vs_D = Regulation_ADGD$regulationAD,
 print(ADGD_combined)
 
 write.csv(as.data.frame.matrix(ADGD_combined), "ADGD_combined_regulation.csv")                                 
+#Most of my troubles came from missing brackets with R code and searching for the commands that read in the data (arg). The ammount of graphs and plots made writing easier as I went on.
